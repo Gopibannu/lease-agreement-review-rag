@@ -1,15 +1,15 @@
 TRACK_ID=PS05
 
-# Lease Agreement Review Assistant — Track PS05
+# Lease Agreement Review RAG (`lease-agreement-review-rag`)
 
-An enterprise-grade, deterministic LegalTech lease clause review system built for property management companies and tenants. It reviews lease agreements clause-by-clause against company standard positions using Gemini AI (`gemini-3.5-flash-lite` and `gemini-embedding-001`), RAG vector retrieval, exact quote verification, and deterministic safety rules.
+An enterprise-grade, deterministic LegalTech lease clause review system built for property management companies and tenants. It reviews lease agreements clause-by-clause against company standard positions using Gemini AI (`gemini-2.5-flash` with `2.0-flash`/`1.5-flash` fallback, and `gemini-embedding-001` with local hash fallback), Hybrid RAG retrieval (Okapi BM25 + dense cosine similarity via Reciprocal Rank Fusion), exact quote verification, and deterministic safety rules.
 
 ---
 
 ## Live Deployment & GitHub Repository
 
 - **Live Web Application (Vercel Production)**: [https://nexustiq.vercel.app](https://nexustiq.vercel.app)
-- **GitHub Repository**: [https://github.com/Gopibannu/NexusTiQ24-PS05.git](https://github.com/Gopibannu/NexusTiQ24-PS05.git)
+- **GitHub Repository**: [https://github.com/Gopibannu/lease-agreement-review-rag.git](https://github.com/Gopibannu/lease-agreement-review-rag.git)
 
 ---
 
@@ -56,7 +56,7 @@ An enterprise-grade, deterministic LegalTech lease clause review system built fo
 
 ## Deploying on Vercel
 
-1. Import repository `https://github.com/Gopibannu/NexusTiQ24-PS05.git` on Vercel ([vercel.com/new](https://vercel.com/new)).
+1. Import repository `https://github.com/Gopibannu/lease-agreement-review-rag.git` on Vercel ([vercel.com/new](https://vercel.com/new)).
 2. Add Environment Variable:
    - `GEMINI_API_KEY`: Your Gemini API key.
 3. Click **Deploy**. Vercel will build serverless functions automatically using `vercel.json` and `api/index.py`.
@@ -78,10 +78,21 @@ An enterprise-grade, deterministic LegalTech lease clause review system built fo
 
 ---
 
-## Integration Test Suite
+## Integration Test Suite & Evaluation Harness
 
-Run full automated validation across all 8 synthetic lease scenarios and multi-format files:
+Run full automated validation across all 8 synthetic lease scenarios, multi-format files, and the RAG evaluation harness (Hit@3, MRR, NDCG@3, F1, quote grounding, and SHA-256 cache speedup):
 ```bash
+python scripts/test_retrieval.py
 python scripts/test_leases.py
+python scripts/evaluate_rag.py
 python scripts/test_uploads.py
 ```
+
+## Docker Deployment & CI
+
+Build and run with Gunicorn:
+```bash
+docker build -t lease-agreement-review-rag .
+docker run -p 8000:8000 -e GEMINI_API_KEY=your_key lease-agreement-review-rag
+```
+Automated CI (`.github/workflows/ci.yml`) runs retrieval and synthetic lease integration tests on every push and pull request.
